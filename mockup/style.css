@@ -1,0 +1,293 @@
+:root {
+  --board-bg: #0079bf;
+  --list-bg: #ebecf0;
+  --card-bg: #ffffff;
+  --text-main: #172b4d;
+  --text-sub: #5e6c84;
+  --accent: #0079bf;
+  --accent-dark: #026aa7;
+  --danger: #eb5a46;
+  --danger-dark: #cf4b3b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans",
+    "Yu Gothic", sans-serif;
+  background: var(--board-bg);
+  color: var(--text-main);
+  min-height: 100vh;
+}
+
+.app-header {
+  padding: 16px 24px;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.app-header h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.board {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 20px 24px;
+  overflow-x: auto;
+}
+
+.list {
+  background: var(--list-bg);
+  border-radius: 8px;
+  width: 272px;
+  flex: 0 0 272px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 100px);
+}
+
+.list.drag-over {
+  background: #d7dae0;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 10px;
+}
+
+.list-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.list-count {
+  font-size: 12px;
+  color: var(--text-sub);
+  background: rgba(9, 30, 66, 0.08);
+  border-radius: 10px;
+  padding: 1px 8px;
+}
+
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 8px;
+  padding-bottom: 4px;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 6px;
+  padding: 10px 12px;
+  box-shadow: 0 1px 0 rgba(9, 30, 66, 0.25);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.card:hover {
+  background: #f4f5f7;
+}
+
+.card.dragging {
+  opacity: 0.4;
+}
+
+.card-desc-preview {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-drop-placeholder {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(9, 30, 66, 0.15);
+}
+
+.add-card-form {
+  margin-top: 8px;
+}
+
+.add-card-input {
+  width: 100%;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: none;
+  box-shadow: 0 1px 0 rgba(9, 30, 66, 0.25);
+}
+
+.add-card-input:focus {
+  outline: 2px solid var(--accent);
+}
+
+.add-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.btn {
+  border: none;
+  border-radius: 4px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-dark);
+}
+
+.btn-danger {
+  background: #fff;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.btn-danger:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-text {
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px 8px;
+}
+
+.btn-text:hover {
+  color: var(--text-main);
+}
+
+/* モーダル */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 30, 66, 0.54);
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8vh;
+  z-index: 100;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 8px 24px rgba(9, 30, 66, 0.4);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 8px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text-sub);
+}
+
+.modal-close:hover {
+  color: var(--text-main);
+}
+
+.modal-body {
+  padding: 8px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sub);
+  margin: 12px 0 4px;
+}
+
+.modal-input,
+.modal-textarea {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1px solid #dfe1e6;
+  border-radius: 4px;
+  width: 100%;
+}
+
+.modal-input:focus,
+.modal-textarea:focus {
+  outline: 2px solid var(--accent);
+  border-color: var(--accent);
+}
+
+.modal-textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.modal-error {
+  color: var(--danger);
+  font-size: 12px;
+  min-height: 16px;
+  margin: 6px 0 0;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 20px 20px;
+}
+
+@media (max-width: 600px) {
+  .board {
+    padding: 12px;
+  }
+}
