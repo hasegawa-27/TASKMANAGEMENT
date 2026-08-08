@@ -1,12 +1,14 @@
 import type { Card } from '../types/card'
+import { CardComposer } from './CardComposer'
 import { CardItem } from './CardItem'
 
 interface BoardColumnProps {
   title: string
   cards: Card[]
+  onCreateCard: (title: string, description?: string) => void
 }
 
-export function BoardColumn({ title, cards }: BoardColumnProps) {
+export function BoardColumn({ title, cards, onCreateCard }: BoardColumnProps) {
   return (
     <section className="flex max-h-[calc(100vh-140px)] w-[272px] flex-none flex-col rounded-lg bg-[#ebecf0] p-2.5">
       <div className="flex items-center justify-between px-1.5 pb-2.5">
@@ -21,6 +23,9 @@ export function BoardColumn({ title, cards }: BoardColumnProps) {
         ) : (
           cards.map((card) => <CardItem key={card.id} card={card} />)
         )}
+      </div>
+      <div className="pt-2">
+        <CardComposer onSubmit={onCreateCard} />
       </div>
     </section>
   )

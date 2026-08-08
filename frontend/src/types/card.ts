@@ -9,3 +9,9 @@ export interface Card {
   createdAt: string
   updatedAt: string
 }
+
+export interface CreateCardInput {
+  title: string
+  description?: string
+  listId: ListId
+}

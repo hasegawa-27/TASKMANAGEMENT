@@ -41,6 +41,16 @@ public class Card {
     protected Card() {
     }
 
+    public Card(String title, String description, ListId listId, Integer position,
+            OffsetDateTime createdAt, OffsetDateTime updatedAt) {
+        this.title = title;
+        this.description = description;
+        this.listId = listId;
+        this.position = position;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
     public UUID getId() {
         return id;
     }

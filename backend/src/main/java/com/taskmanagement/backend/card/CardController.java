@@ -1,12 +1,17 @@
 package com.taskmanagement.backend.card;
 
+import jakarta.validation.Valid;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -35,5 +40,17 @@ public class CardController {
         return cardRepository.findById(id)
                 .map(CardResponse::from)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CardResponse createCard(@Valid @RequestBody CardCreateRequest request) {
+        int nextPosition = cardRepository.findMaxPositionByListId(request.listId())
+                .map(position -> position + 1)
+                .orElse(0);
+        OffsetDateTime now = OffsetDateTime.now();
+        Card card = new Card(
+                request.title(), request.description(), request.listId(), nextPosition, now, now);
+        return CardResponse.from(cardRepository.save(card));
     }
 }
