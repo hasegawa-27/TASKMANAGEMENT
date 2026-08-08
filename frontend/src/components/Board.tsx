@@ -9,9 +9,10 @@ const LISTS: { id: ListId; label: string }[] = [
 
 interface BoardProps {
   cards: Card[]
+  onCreateCard: (listId: ListId, title: string, description?: string) => void
 }
 
-export function Board({ cards }: BoardProps) {
+export function Board({ cards, onCreateCard }: BoardProps) {
   return (
     <main className="flex items-start gap-4 overflow-x-auto p-5">
       {LISTS.map((list) => (
@@ -19,6 +20,7 @@ export function Board({ cards }: BoardProps) {
           key={list.id}
           title={list.label}
           cards={cards.filter((card) => card.listId === list.id)}
+          onCreateCard={(title, description) => onCreateCard(list.id, title, description)}
         />
       ))}
     </main>

@@ -1,18 +1,31 @@
 import { useCallback, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { fetchCards } from './api/cards'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createCard, fetchCards } from './api/cards'
+import type { ListId } from './types/card'
 import { SearchBar } from './components/SearchBar'
 import { Board } from './components/Board'
 
 function App() {
   const [keyword, setKeyword] = useState('')
+  const queryClient = useQueryClient()
 
   const { data: cards, isLoading, isError } = useQuery({
     queryKey: ['cards', keyword],
     queryFn: () => fetchCards(keyword || undefined),
   })
 
+  const createCardMutation = useMutation({
+    mutationFn: createCard,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cards'] }),
+  })
+
   const handleSearch = useCallback((value: string) => setKeyword(value), [])
+  const handleCreateCard = useCallback(
+    (listId: ListId, title: string, description?: string) => {
+      createCardMutation.mutate({ listId, title, description })
+    },
+    [createCardMutation],
+  )
 
   return (
     <div className="min-h-screen bg-[#0079bf]">
@@ -23,7 +36,7 @@ function App() {
 
       {isLoading && <p className="px-6 text-white">読み込み中...</p>}
       {isError && <p className="px-6 text-white">カードの取得に失敗しました。</p>}
-      {cards && <Board cards={cards} />}
+      {cards && <Board cards={cards} onCreateCard={handleCreateCard} />}
     </div>
   )
 }
