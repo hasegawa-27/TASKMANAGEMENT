@@ -11,6 +11,8 @@ public interface CardRepository extends JpaRepository<Card, UUID> {
 
     List<Card> findAllByOrderByListIdAscPositionAsc();
 
+    List<Card> findAllByListIdOrderByPositionAsc(ListId listId);
+
     @Query("SELECT c FROM Card c WHERE LOWER(c.title) LIKE LOWER(CONCAT('%', :keyword, '%')) "
             + "OR LOWER(c.description) LIKE LOWER(CONCAT('%', :keyword, '%')) "
             + "ORDER BY c.listId ASC, c.position ASC")
