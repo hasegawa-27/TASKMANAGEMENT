@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -29,6 +30,13 @@ public class Card {
     @Column(name = "list_id", nullable = false, length = 20)
     private ListId listId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "priority", nullable = false, length = 20)
+    private Priority priority;
+
+    @Column(name = "due_date")
+    private LocalDate dueDate;
+
     @Column(nullable = false)
     private Integer position;
 
@@ -41,11 +49,13 @@ public class Card {
     protected Card() {
     }
 
-    public Card(String title, String description, ListId listId, Integer position,
-            OffsetDateTime createdAt, OffsetDateTime updatedAt) {
+    public Card(String title, String description, ListId listId, Priority priority, LocalDate dueDate,
+            Integer position, OffsetDateTime createdAt, OffsetDateTime updatedAt) {
         this.title = title;
         this.description = description;
         this.listId = listId;
+        this.priority = priority;
+        this.dueDate = dueDate;
         this.position = position;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -67,6 +77,14 @@ public class Card {
         return listId;
     }
 
+    public Priority getPriority() {
+        return priority;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
     public Integer getPosition() {
         return position;
     }
@@ -77,5 +95,24 @@ public class Card {
 
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public void updateContent(String title, String description, Priority priority, LocalDate dueDate,
+            OffsetDateTime updatedAt) {
+        this.title = title;
+        this.description = description;
+        this.priority = priority;
+        this.dueDate = dueDate;
+        this.updatedAt = updatedAt;
+    }
+
+    public void moveTo(ListId listId, Integer position, OffsetDateTime updatedAt) {
+        this.listId = listId;
+        this.position = position;
+        this.updatedAt = updatedAt;
+    }
+
+    public void reindexPosition(Integer position) {
+        this.position = position;
     }
 }

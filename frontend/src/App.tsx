@@ -1,12 +1,33 @@
 import { useCallback, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createCard, fetchCards } from './api/cards'
-import type { ListId } from './types/card'
+import { createCard, fetchCards, moveCard, updateCard } from './api/cards'
+import type { Card, ListId, MoveCardInput, UpdateCardInput } from './types/card'
 import { SearchBar } from './components/SearchBar'
 import { Board } from './components/Board'
+import { CardDetailModal } from './components/CardDetailModal'
+
+function moveCardInArray(cards: Card[], id: string, input: MoveCardInput): Card[] {
+  const moving = cards.find((card) => card.id === id)
+  if (!moving) return cards
+
+  const others = cards.filter((card) => card.id !== id)
+  const destSiblings = others
+    .filter((card) => card.listId === input.listId)
+    .sort((a, b) => a.position - b.position)
+  const insertBeforeId = destSiblings[input.position]?.id
+  const insertIndex = insertBeforeId
+    ? others.findIndex((card) => card.id === insertBeforeId)
+    : others.length
+
+  const updatedMoving: Card = { ...moving, listId: input.listId, position: input.position }
+  const result = [...others]
+  result.splice(insertIndex, 0, updatedMoving)
+  return result
+}
 
 function App() {
   const [keyword, setKeyword] = useState('')
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const queryClient = useQueryClient()
 
   const { data: cards, isLoading, isError } = useQuery({
@@ -19,6 +40,33 @@ function App() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cards'] }),
   })
 
+  const updateCardMutation = useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateCardInput }) => updateCard(id, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['cards'] })
+      setSelectedCardId(null)
+    },
+  })
+
+  const moveCardMutation = useMutation({
+    mutationFn: ({ id, input }: { id: string; input: MoveCardInput }) => moveCard(id, input),
+    onMutate: async ({ id, input }) => {
+      const queryKey = ['cards', keyword]
+      await queryClient.cancelQueries({ queryKey })
+      const previous = queryClient.getQueryData<Card[]>(queryKey)
+      if (previous) {
+        queryClient.setQueryData<Card[]>(queryKey, moveCardInArray(previous, id, input))
+      }
+      return { previous }
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(['cards', keyword], context.previous)
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['cards', keyword], data)
+    },
+  })
+
   const handleSearch = useCallback((value: string) => setKeyword(value), [])
   const handleCreateCard = useCallback(
     (listId: ListId, title: string, description?: string) => {
@@ -26,6 +74,16 @@ function App() {
     },
     [createCardMutation],
   )
+  const handleMoveCard = useCallback(
+    (id: string, input: MoveCardInput) => moveCardMutation.mutate({ id, input }),
+    [moveCardMutation],
+  )
+  const handleSaveCard = useCallback(
+    (id: string, input: UpdateCardInput) => updateCardMutation.mutate({ id, input }),
+    [updateCardMutation],
+  )
+
+  const selectedCard = cards?.find((card) => card.id === selectedCardId) ?? null
 
   return (
     <div className="min-h-screen bg-[#0079bf]">
@@ -36,7 +94,24 @@ function App() {
 
       {isLoading && <p className="px-6 text-white">読み込み中...</p>}
       {isError && <p className="px-6 text-white">カードの取得に失敗しました。</p>}
-      {cards && <Board cards={cards} onCreateCard={handleCreateCard} />}
+      {cards && (
+        <Board
+          cards={cards}
+          onCreateCard={handleCreateCard}
+          onSelectCard={(card) => setSelectedCardId(card.id)}
+          onMoveCard={handleMoveCard}
+          dragDisabled={!!keyword}
+        />
+      )}
+
+      {selectedCard && (
+        <CardDetailModal
+          key={selectedCard.id}
+          card={selectedCard}
+          onClose={() => setSelectedCardId(null)}
+          onSave={handleSaveCard}
+        />
+      )}
     </div>
   )
 }

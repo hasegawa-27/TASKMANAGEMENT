@@ -1,5 +1,6 @@
 package com.taskmanagement.backend.card;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -8,6 +9,8 @@ public record CardResponse(
         String title,
         String description,
         ListId listId,
+        Priority priority,
+        LocalDate dueDate,
         Integer position,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt) {
@@ -18,6 +21,8 @@ public record CardResponse(
                 card.getTitle(),
                 card.getDescription(),
                 card.getListId(),
+                card.getPriority(),
+                card.getDueDate(),
                 card.getPosition(),
                 card.getCreatedAt(),
                 card.getUpdatedAt());
