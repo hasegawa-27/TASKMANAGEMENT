@@ -2,6 +2,7 @@ package com.taskmanagement.backend.card;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -135,6 +136,28 @@ class CardControllerTest {
         mockMvc.perform(patch("/api/cards/{id}/move", UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deleteCard_removesCardAndReindexesSiblings() throws Exception {
+        Card first = seedCard(ListId.TODO, 0);
+        Card second = seedCard(ListId.TODO, 1);
+        Card third = seedCard(ListId.TODO, 2);
+
+        mockMvc.perform(delete("/api/cards/{id}", second.getId()))
+                .andExpect(status().isNoContent());
+
+        assertThat(cardRepository.findById(second.getId())).isEmpty();
+
+        List<Card> remaining = cardRepository.findAllByListIdOrderByPositionAsc(ListId.TODO);
+        assertThat(remaining).extracting(Card::getId).containsExactly(first.getId(), third.getId());
+        assertThat(remaining).extracting(Card::getPosition).containsExactly(0, 1);
+    }
+
+    @Test
+    void deleteCard_unknownId_returns404() throws Exception {
+        mockMvc.perform(delete("/api/cards/{id}", UUID.randomUUID()))
                 .andExpect(status().isNotFound());
     }
 }

@@ -22,3 +22,7 @@ export async function moveCard(id: string, input: MoveCardInput): Promise<Card[]
   const { data } = await apiClient.patch<Card[]>(`/api/cards/${id}/move`, input)
   return data
 }
+
+export async function deleteCard(id: string): Promise<void> {
+  await apiClient.delete(`/api/cards/${id}`)
+}

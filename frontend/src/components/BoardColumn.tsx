@@ -10,6 +10,7 @@ interface BoardColumnProps {
   cards: Card[]
   onCreateCard: (title: string, description?: string) => void
   onSelectCard: (card: Card) => void
+  onDeleteCard: (card: Card) => void
   dragDisabled?: boolean
 }
 
@@ -19,6 +20,7 @@ export function BoardColumn({
   cards,
   onCreateCard,
   onSelectCard,
+  onDeleteCard,
   dragDisabled,
 }: BoardColumnProps) {
   const { setNodeRef } = useDroppable({ id: `column-${listId}` })
@@ -37,7 +39,13 @@ export function BoardColumn({
             <p className="px-1.5 text-xs text-[#5e6c84]">該当するカードがありません</p>
           ) : (
             cards.map((card) => (
-              <CardItem key={card.id} card={card} onSelect={onSelectCard} dragDisabled={dragDisabled} />
+              <CardItem
+                key={card.id}
+                card={card}
+                onSelect={onSelectCard}
+                onDelete={onDeleteCard}
+                dragDisabled={dragDisabled}
+              />
             ))
           )}
         </SortableContext>

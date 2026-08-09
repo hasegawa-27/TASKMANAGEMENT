@@ -1,10 +1,12 @@
 import { useCallback, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createCard, fetchCards, moveCard, updateCard } from './api/cards'
+import { createCard, deleteCard, fetchCards, moveCard, updateCard } from './api/cards'
 import type { Card, ListId, MoveCardInput, UpdateCardInput } from './types/card'
 import { SearchBar } from './components/SearchBar'
 import { Board } from './components/Board'
 import { CardDetailModal } from './components/CardDetailModal'
+import { ConfirmDialog } from './components/ConfirmDialog'
+import { Alert, type AlertType } from './components/Alert'
 
 function moveCardInArray(cards: Card[], id: string, input: MoveCardInput): Card[] {
   const moving = cards.find((card) => card.id === id)
@@ -28,6 +30,8 @@ function moveCardInArray(cards: Card[], id: string, input: MoveCardInput): Card[
 function App() {
   const [keyword, setKeyword] = useState('')
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
+  const [pendingDeleteCard, setPendingDeleteCard] = useState<Card | null>(null)
+  const [alert, setAlert] = useState<{ type: AlertType; message: string } | null>(null)
   const queryClient = useQueryClient()
 
   const { data: cards, isLoading, isError } = useQuery({
@@ -45,6 +49,20 @@ function App() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cards'] })
       setSelectedCardId(null)
+    },
+  })
+
+  const deleteCardMutation = useMutation({
+    mutationFn: deleteCard,
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: ['cards'] })
+      setSelectedCardId((prev) => (prev === id ? null : prev))
+      setPendingDeleteCard(null)
+      setAlert({ type: 'success', message: 'カードを削除しました' })
+    },
+    onError: () => {
+      setPendingDeleteCard(null)
+      setAlert({ type: 'error', message: 'カードの削除に失敗しました' })
     },
   })
 
@@ -82,6 +100,11 @@ function App() {
     (id: string, input: UpdateCardInput) => updateCardMutation.mutate({ id, input }),
     [updateCardMutation],
   )
+  const handleRequestDelete = useCallback((card: Card) => setPendingDeleteCard(card), [])
+  const handleCancelDelete = useCallback(() => setPendingDeleteCard(null), [])
+  const handleConfirmDelete = useCallback(() => {
+    if (pendingDeleteCard) deleteCardMutation.mutate(pendingDeleteCard.id)
+  }, [pendingDeleteCard, deleteCardMutation])
 
   const selectedCard = cards?.find((card) => card.id === selectedCardId) ?? null
 
@@ -99,6 +122,7 @@ function App() {
           cards={cards}
           onCreateCard={handleCreateCard}
           onSelectCard={(card) => setSelectedCardId(card.id)}
+          onDeleteCard={handleRequestDelete}
           onMoveCard={handleMoveCard}
           dragDisabled={!!keyword}
         />
@@ -110,7 +134,22 @@ function App() {
           card={selectedCard}
           onClose={() => setSelectedCardId(null)}
           onSave={handleSaveCard}
+          onDelete={handleRequestDelete}
         />
+      )}
+
+      {pendingDeleteCard && (
+        <ConfirmDialog
+          title="カードを削除しますか？"
+          message={`「${pendingDeleteCard.title}」を削除します。この操作は取り消せません。`}
+          isLoading={deleteCardMutation.isPending}
+          onConfirm={handleConfirmDelete}
+          onCancel={handleCancelDelete}
+        />
+      )}
+
+      {alert && (
+        <Alert type={alert.type} message={alert.message} onClose={() => setAlert(null)} />
       )}
     </div>
   )
