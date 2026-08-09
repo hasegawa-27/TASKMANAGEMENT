@@ -11,9 +11,10 @@ interface CardDetailModalProps {
   card: Card
   onClose: () => void
   onSave: (id: string, input: UpdateCardInput) => void
+  onDelete: (card: Card) => void
 }
 
-export function CardDetailModal({ card, onClose, onSave }: CardDetailModalProps) {
+export function CardDetailModal({ card, onClose, onSave, onDelete }: CardDetailModalProps) {
   const [title, setTitle] = useState(card.title)
   const [description, setDescription] = useState(card.description ?? '')
   const [priority, setPriority] = useState<Priority>(card.priority)
@@ -95,6 +96,13 @@ export function CardDetailModal({ card, onClose, onSave }: CardDetailModalProps)
             className="text-sm text-[#5e6c84] hover:text-[#172b4d]"
           >
             キャンセル
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(card)}
+            className="ml-auto text-sm text-[#bf2600] hover:text-[#943126]"
+          >
+            削除
           </button>
         </div>
       </form>

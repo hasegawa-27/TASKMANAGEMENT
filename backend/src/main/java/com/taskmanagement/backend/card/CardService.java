@@ -27,6 +27,16 @@ public class CardService {
     }
 
     @Transactional
+    public void deleteCard(UUID id) {
+        Card card = findCardOrThrow(id);
+        ListId listId = card.getListId();
+        List<Card> siblings = new ArrayList<>(cardRepository.findAllByListIdOrderByPositionAsc(listId));
+        siblings.removeIf(c -> c.getId().equals(id));
+        cardRepository.delete(card);
+        reindexAll(siblings);
+    }
+
+    @Transactional
     public List<CardResponse> moveCard(UUID id, CardMoveRequest request) {
         Card moving = findCardOrThrow(id);
         ListId sourceListId = moving.getListId();

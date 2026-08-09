@@ -19,11 +19,19 @@ interface BoardProps {
   cards: Card[]
   onCreateCard: (listId: ListId, title: string, description?: string) => void
   onSelectCard: (card: Card) => void
+  onDeleteCard: (card: Card) => void
   onMoveCard: (id: string, input: MoveCardInput) => void
   dragDisabled?: boolean
 }
 
-export function Board({ cards, onCreateCard, onSelectCard, onMoveCard, dragDisabled }: BoardProps) {
+export function Board({
+  cards,
+  onCreateCard,
+  onSelectCard,
+  onDeleteCard,
+  onMoveCard,
+  dragDisabled,
+}: BoardProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
   )
@@ -64,6 +72,7 @@ export function Board({ cards, onCreateCard, onSelectCard, onMoveCard, dragDisab
             cards={cardsByList(list.id)}
             onCreateCard={(title, description) => onCreateCard(list.id, title, description)}
             onSelectCard={onSelectCard}
+            onDeleteCard={onDeleteCard}
             dragDisabled={dragDisabled}
           />
         ))}
